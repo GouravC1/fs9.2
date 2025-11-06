@@ -1,0 +1,76 @@
+# ===========================
+# 📄 package.json
+# ===========================
+{
+  "name": "github-actions-cicd-demo",
+  "version": "1.0.0",
+  "description": "A simple Node.js/React CI/CD demo using GitHub Actions",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Running tests...\" && echo \"All tests passed!\"",
+    "build": "echo \"Building project...\" && mkdir -p build && echo '<h1>Build successful!</h1>' > build/index.html",
+    "start": "node src/index.js"
+  },
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {}
+}
+
+# ===========================
+# 📄 src/index.js
+# ===========================
+console.log("🚀 App started successfully!");
+console.log("✅ CI/CD pipeline demo running...");
+
+# ===========================
+# 📄 .gitignore
+# ===========================
+node_modules
+build
+.env
+.DS_Store
+
+# ===========================
+# 📄 .github/workflows/main.yml
+# ===========================
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout repository code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Node.js environment
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      # Step 3: Install dependencies
+      - name: Install dependencies
+        run: npm install
+
+      # Step 4: Run tests (skipped if no test script)
+      - name: Run tests
+        run: npm test --if-present
+
+      # Step 5: Build the project
+      - name: Build project
+        run: npm run build
+
+      # Step 6: Deploy build folder to GitHub Pages (optional)
+      - name: Deploy to GitHub Pages
+        if: success()
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build
